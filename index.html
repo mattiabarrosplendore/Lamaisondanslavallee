@@ -86,9 +86,8 @@
   #loading{ position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center;
     font-size:13px; letter-spacing:.34em; text-transform:uppercase; color:var(--ink);
     opacity:0; transition:opacity 1.4s ease; pointer-events:none; }
-  #loading.show{ opacity:1; }
-  .dots::after{ content:""; animation:dots 1.8s steps(4,end) infinite; }
-  @keyframes dots{ 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} 100%{content:""} }
+  #loading.show{ animation:breathe 7s ease-in-out infinite; }
+  @keyframes breathe{ 0%,100%{ opacity:.16 } 50%{ opacity:.9 } }
   @media (prefers-reduced-motion:reduce){ #sky,#horizon{ transition:none; } }
 </style>
 </head>
@@ -123,7 +122,7 @@
     <div class="cell">sunset<span class="v" data-k="sunset">—</span></div>
   </div>
 
-  <div id="loading">Generating sounds<span class="dots"></span></div>
+  <div id="loading">Generating sounds</div>
 
   <div id="gate">
     <h1>La maison dans la vallée</h1>
