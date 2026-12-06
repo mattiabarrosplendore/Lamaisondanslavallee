@@ -9,6 +9,7 @@
     --sky-top:#14171c; --sky-bot:#05070a;
     --ink:#e9e4d8; --ink-dim:rgba(233,228,216,.42);
     --line:rgba(233,228,216,.16); --horizon:78%;
+    --live:#d79a4e;   /* unico accento: l'ambra dell'ora dorata, sul solo stato vivo */
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ height:100%; }
@@ -39,7 +40,7 @@
   #place{ position:fixed; top:clamp(20px,5vw,56px); right:clamp(20px,5vw,56px);
     font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); text-align:right; display:flex; flex-direction:column; gap:4px; }
   #place .coord{ font-size:9px; letter-spacing:.1em; opacity:.7; }
-  #place .date{ font-size:10px; letter-spacing:.16em; color:var(--ink); opacity:.8; }
+  #place .date{ font-size:10px; letter-spacing:.16em; color:var(--ink); opacity:.8; font-variant-numeric:tabular-nums; }
   #vol{ position:fixed; top:clamp(54px,9vw,96px); left:clamp(20px,5vw,56px); display:flex; align-items:center; gap:10px;
     font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-dim); }
   #vol input{ -webkit-appearance:none; appearance:none; width:84px; height:1px; background:var(--line); outline:none; cursor:pointer; }
@@ -50,18 +51,18 @@
     padding:0 clamp(20px,5vw,56px); display:flex; align-items:center; gap:18px;
     font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); }
   .clockcol{ display:flex; flex-direction:column; gap:2px; min-width:64px; }
-  #clock{ color:var(--ink); font-size:13px; letter-spacing:.06em; }
+  #clock{ color:var(--ink); font-size:13px; letter-spacing:.06em; font-variant-numeric:tabular-nums; }
   #tz{ font-size:8px; letter-spacing:.1em; opacity:.7; }
   #scrub{ -webkit-appearance:none; appearance:none; flex:1; height:1px; background:var(--line); outline:none; cursor:pointer; }
   #scrub::-webkit-slider-thumb{ -webkit-appearance:none; width:11px; height:11px; border-radius:50%; background:var(--ink); }
   #scrub::-moz-range-thumb{ width:11px; height:11px; border:none; border-radius:50%; background:var(--ink); }
-  #live{ cursor:pointer; letter-spacing:.2em; color:var(--ink-dim); border:1px solid var(--line); padding:7px 12px; transition:color .3s,border-color .3s; white-space:nowrap; }
-  #live.on{ color:var(--ink); border-color:var(--ink); }
+  #live{ cursor:pointer; letter-spacing:.2em; color:var(--ink-dim); border:1px solid var(--line); padding:8px 12px; transition:color .3s,border-color .3s; white-space:nowrap; }
+  #live.on{ color:var(--live); border-color:color-mix(in srgb, var(--live) 55%, transparent); }
   #log{ position:fixed; left:0; right:0; bottom:0;
     padding:18px clamp(20px,5vw,56px) calc(18px + env(safe-area-inset-bottom));
-    display:grid; gap:12px 24px; grid-template-columns:repeat(auto-fit,minmax(78px,1fr));
+    display:grid; gap:12px 24px; grid-template-columns:repeat(auto-fit,minmax(80px,1fr));
     font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim); }
-  .cell .v{ display:block; color:var(--ink); font-size:14px; letter-spacing:.04em; margin-top:5px; text-transform:none; }
+  .cell .v{ display:block; color:var(--ink); font-size:14px; letter-spacing:.04em; margin-top:5px; text-transform:none; font-variant-numeric:tabular-nums; }
   .cell .v small{ color:var(--ink-dim); font-size:10px; }
   @media (max-width:680px){
     #title{ font-size:9px; letter-spacing:.2em; max-width:46vw; line-height:1.45; }
@@ -75,7 +76,7 @@
     #vol input{ width:64px; }
   }
   #gate{ position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:26px; background:#05070a; cursor:pointer; }
+    align-items:center; justify-content:center; gap:24px; background:#05070a; cursor:pointer; }
   #gate h1{ font-weight:400; font-size:13px; letter-spacing:.5em; text-transform:uppercase; color:var(--ink-dim); }
   #gate .start{ font-size:15px; letter-spacing:.34em; text-transform:uppercase; color:var(--ink);
     border:1px solid var(--line); padding:18px 34px; transition:border-color .4s,color .4s; }
@@ -786,7 +787,7 @@ function paint(){
     const bri=(0.5+0.62*bright)*(1-0.15*cl2);
     const con=1.0+0.12*(1-cl2)-0.10*rain;
     const satF=(0.5+0.7*summerF)*(1-0.5*cl2)*(1-0.5*rain)*(1-0.3*ni);
-    const hr=warmth*6-(1-summerF)*6, bl=44+rain*5+cl2*1.2;            // sfocatura di base: campo astratto di colore e luce
+    const hr=warmth*6-(1-summerF)*6, bl=44+rain*5+cl2*1.2;           // sfocatura di base: campo astratto di colore e luce
     ph.style.filter=`brightness(${bri.toFixed(3)}) contrast(${con.toFixed(3)}) saturate(${satF.toFixed(3)}) hue-rotate(${hr.toFixed(1)}deg) blur(${bl.toFixed(2)}px)`;
     const warmO=clamp(Math.max(0,warmth)*0.5+gold*0.6,0,1)*0.4;
     const coldO=clamp(Math.max(0,-warmth)*0.6+ni*0.5+(1-summerF)*0.3-gold*0.5,0,1)*0.45;
