@@ -83,11 +83,12 @@
   #gate:hover .start{ border-color:var(--ink); }
   #gate .sub{ font-size:11px; letter-spacing:.06em; color:var(--ink-dim); max-width:46ch; text-align:center; line-height:1.85; }
   .fade-out{ opacity:0; transition:opacity 2.4s ease; pointer-events:none; }
-  #gate .load{ display:none; font-size:15px; letter-spacing:.34em; text-transform:uppercase; color:var(--ink); }
-  #gate .load .dots::after{ content:""; animation:dots 1.8s steps(4,end) infinite; }
+  #loading{ position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center;
+    font-size:13px; letter-spacing:.34em; text-transform:uppercase; color:var(--ink);
+    opacity:0; transition:opacity 1.4s ease; pointer-events:none; }
+  #loading.show{ opacity:1; }
+  .dots::after{ content:""; animation:dots 1.8s steps(4,end) infinite; }
   @keyframes dots{ 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} 100%{content:""} }
-  #gate.loading .start{ display:none; }
-  #gate.loading .load{ display:block; }
   @media (prefers-reduced-motion:reduce){ #sky,#horizon{ transition:none; } }
 </style>
 </head>
@@ -122,10 +123,11 @@
     <div class="cell">sunset<span class="v" data-k="sunset">—</span></div>
   </div>
 
+  <div id="loading">Generating sounds<span class="dots"></span></div>
+
   <div id="gate">
     <h1>La maison dans la vallée</h1>
     <div class="start">tap to begin</div>
-    <div class="load">Generating sounds<span class="dots"></span></div>
     <div class="sub">France. A small village in the hills of the Périgord Noir, in the Dordogne. A house in the valley. A little corner of life and love and culture called the Manoir de la Moissie, where some days last forever. And they move through the seasons, the weather, the day and the night. It all begins with the resonance of the rooms of the house and its garden. And countless field recordings - people, empty rooms, animals, sunny and rainy days - that keep a moment in time alive. And they go on, perpetually, the way life does.</div>
   </div>
 
@@ -871,14 +873,16 @@ masterSlider.addEventListener("input",()=>{ userVolume=masterSlider.value/100; i
 const gate=document.getElementById("gate");
 gate.addEventListener("click", async ()=>{
   gate.classList.add("loading");                 // mostra "Generating sounds", silenzio
-  await Tone.start(); await locate();
+  gate.classList.add("fade-out"); setTimeout(()=>gate.remove(),2400);   // via il cancello, si vede l'interfaccia
+  const load=document.getElementById("loading"); load.classList.add("show");  // "Generating sounds" sulla schermata
+  await Tone.start();                            // posizione fissa su Belvès: nessuna richiesta di geolocalizzazione
   engine=buildEngine(); await fetchWeather(); tick();
   setInterval(tick,1000); setInterval(fetchWeather,600000); breathe(); bloom(); gardenEvent(); wander(); rotateBed(); setTimeout(insertEvent,45000);
   // aspetta che i sample siano carichi, con un tetto di sicurezza di 45 s
   await Promise.race([ engine.loading, new Promise(r=>setTimeout(r,45000)) ]);
   engine.ready=true;                             // ora il suono sale
   if(engine.master) engine.master.gain.rampTo(0.5, 4);
-  gate.classList.add("fade-out"); setTimeout(()=>gate.remove(),2400);
+  load.classList.remove("show");                 // la scritta sfuma quando il suono parte
 },{once:true});
 tick();
 </script>
